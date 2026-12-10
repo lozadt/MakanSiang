@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Hari ini makan apa?</title>
+<meta name="claude:search" content="Pemilih makanan harian berbahasa Indonesia. Pengguna menyaring menu menurut waktu makan, lalu mengacak satu hidangan dan mencatat yang sudah dimakan agar tidak berulang. Beberapa nama orang bisa didaftarkan dan menu diacak untuk satu orang per giliran. Menu bisa ditambah atau dihapus. Mirip roda pemutar atau pengacak menu makan.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{--bg:#EEF3E6;--surface:#FBFCF7;--ink:#1D2A1B;--muted:#58654F;--leaf:#2E6B3B;--leaf-ink:#FFFFFF;--sambal:#C23B22;--line:#C9D4BB;--chip:#DDE7CF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141C13;--surface:#1D281B;--ink:#EAF1E0;--muted:#A3B198;--leaf:#7CC48A;--leaf-ink:#0F1A0F;--sambal:#FF8A70;--line:#34432F;--chip:#2A3827}}
+:root[data-theme="dark"]{--bg:#141C13;--surface:#1D281B;--ink:#EAF1E0;--muted:#A3B198;--leaf:#7CC48A;--leaf-ink:#0F1A0F;--sambal:#FF8A70;--line:#34432F;--chip:#2A3827}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 18px 56px}
+h1,h2,.dish{font-family:"Bricolage Grotesque",Georgia,"Times New Roman",serif}
+h1{font-size:clamp(30px,8vw,42px);line-height:1.05;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
+.date{color:var(--muted);margin:0 0 22px}
+.filters{display:grid;gap:10px;margin-bottom:26px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.row b{font-weight:600;font-size:14px;color:var(--muted);min-width:78px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:6px 13px;border-radius:99px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sambal);outline-offset:2px}
+.plate{width:min(100%,360px);margin:0 auto 22px;text-align:center}
+.plate svg{width:100%;height:auto;display:block;margin:0 auto 10px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
+.plate.rolling svg{animation:wob .22s infinite alternate}
+@keyframes wob{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.dish{font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0;overflow-wrap:anywhere}
+.tags{color:var(--muted);font-size:14px;margin-top:10px;min-height:21px}
+.plate.rolling .dish{color:var(--muted)}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:34px}
+.btn{font:inherit;font-weight:600;border-radius:12px;padding:13px 22px;cursor:pointer;border:2px solid var(--leaf);background:var(--leaf);color:var(--leaf-ink)}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+h2{font-size:20px;margin:0 0 10px;font-weight:800}
+section{margin-bottom:30px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+li span{color:var(--muted);font-size:14px;white-space:nowrap}
+.empty{color:var(--muted);margin:0}
+li small{display:block;color:var(--muted);font-size:13px}
+.r{display:flex;gap:10px;align-items:center}
+.del{border:1px solid var(--line);background:none;color:var(--sambal);border-radius:8px;padding:3px 10px;font:inherit;font-size:13px;cursor:pointer}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 8px}
+.who .chip{display:inline-flex;gap:6px;align-items:center;cursor:default}
+.x{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0 2px;line-height:1}
+.pick{border:0;background:none;color:inherit;font:inherit;cursor:pointer;padding:0}
+.who .chip.on{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf);font-weight:600}
+.rowhead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 6px}
+.sm{padding:7px 14px;font-size:14px}
+form{display:flex;gap:8px;flex-wrap:wrap}
+input,select{font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-width:0}
+input{flex:1 1 180px}
+.msg{min-height:22px;color:var(--sambal);font-size:14px;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.plate.rolling svg{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Hari ini makan apa?</h1>
+  <p class="date" id="date"></p>
+
+  <div class="filters" id="filters"></div>
+
+  <section>
+    <h2>Pilih siapa yang makan</h2>
+    <form id="whoForm">
+      <input id="whoName" maxlength="30" placeholder="Nama orang" aria-label="Nama orang">
+      <button class="btn" type="submit">Tambah</button>
+    </form>
+    <div class="who" id="who"></div>
+    <p class="empty" id="whoEmpty">Belum ada nama. Tambahkan siapa saja yang ikut makan.</p>
+    <p class="msg" id="whoMsg"></p>
+  </section>
+
+  <div class="plate" id="plate" aria-live="polite">
+    <svg viewBox="0 0 300 300" aria-hidden="true">
+      <circle cx="150" cy="150" r="144" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/>
+      <circle cx="150" cy="150" r="112" fill="none" stroke="var(--line)" stroke-width="2"/>
+      <ellipse cx="115" cy="150" rx="60" ry="52" fill="#F6F3E8" stroke="#C9C2A8" stroke-width="2"/>
+      <g fill="#E4DFC8"><ellipse cx="95" cy="135" rx="5" ry="2.5" transform="rotate(-25 95 135)"/><ellipse cx="120" cy="125" rx="5" ry="2.5" transform="rotate(20 120 125)"/><ellipse cx="135" cy="150" rx="5" ry="2.5"/><ellipse cx="100" cy="165" rx="5" ry="2.5" transform="rotate(30 100 165)"/><ellipse cx="125" cy="175" rx="5" ry="2.5" transform="rotate(-15 125 175)"/></g>
+      <ellipse cx="208" cy="108" rx="42" ry="28" fill="#B5651D" stroke="#7A400F" stroke-width="2" transform="rotate(-20 208 108)"/>
+      <ellipse cx="204" cy="102" rx="24" ry="11" fill="#D08A3C" transform="rotate(-20 204 102)"/>
+      <g stroke="#3F7A43" stroke-width="2"><circle cx="195" cy="190" r="17" fill="#5BAA5E"/><circle cx="218" cy="205" r="14" fill="#4E9A51"/><circle cx="176" cy="212" r="12" fill="#6DBA6F"/></g>
+      <circle cx="236" cy="160" r="12" fill="#C23B22" stroke="#8E2615" stroke-width="2"/>
+      <g fill="#D6EBB5" stroke="#6FA05A" stroke-width="1.5"><circle cx="130" cy="232" r="10"/><circle cx="152" cy="238" r="10"/></g>
+    </svg>
+    <p class="dish" id="dish" style="font-size:36px">Tekan acak</p>
+    <div class="tags" id="tags">Atur filter, lalu biarkan saya memilih.</div>
+  </div>
+
+  <div class="actions">
+    <button class="btn" id="spin">Acak menu</button>
+    <button class="btn alt" id="eat" disabled>Saya makan ini</button>
+  </div>
+
+  <section>
+    <h2>Baru dimakan</h2>
+    <ul id="hist"></ul>
+    <p class="empty" id="histEmpty">Belum ada catatan. Menu yang tercatat tidak akan keluar lagi selama tiga hari.</p>
+  </section>
+
+  <section>
+    <h2>Kelola menu</h2>
+    <form id="add">
+      <input id="newName" maxlength="40" placeholder="Nama makanan" aria-label="Nama makanan">
+      <select id="newMeal" aria-label="Waktu makan"><option>Siang</option><option>Sarapan</option><option>Malam</option><option>Camilan</option></select>
+      <button class="btn" type="submit">Tambah</button>
+    </form>
+    <p class="msg" id="msg"></p>
+    <div class="rowhead"><b id="menuCount"></b><button type="button" class="btn alt sm" id="menuToggle" aria-expanded="false">Tampilkan daftar menu</button></div>
+    <ul id="menuList" hidden></ul>
+    <button type="button" class="btn alt sm" id="restore" hidden>Kembalikan menu bawaan</button>
+  </section>
+</main>
+
+<script>
+const DISHES=[
+["Bubur ayam","Sarapan","Berkuah","Hemat"],["Nasi uduk","Sarapan","Kering","Hemat"],["Lontong sayur","Sarapan","Berkuah","Hemat"],
+["Nasi kuning","Sarapan","Kering","Hemat"],["Roti bakar","Sarapan","Kering","Hemat"],["Soto ayam","Sarapan,Siang","Berkuah","Hemat"],
+["Nasi padang","Siang,Malam","Kering","Sedang"],["Ayam geprek","Siang,Malam","Kering","Hemat"],["Gado-gado","Siang,Malam","Kering","Hemat"],
+["Soto betawi","Siang,Malam","Berkuah","Sedang"],["Bakso","Siang,Malam","Berkuah","Hemat"],["Mie ayam","Siang,Malam","Berkuah","Hemat"],
+["Nasi goreng","Siang,Malam","Kering","Hemat"],["Pecel lele","Malam","Kering","Hemat"],["Sate ayam","Siang,Malam","Kering","Sedang"],
+["Rawon","Siang,Malam","Berkuah","Sedang"],["Nasi campur","Siang,Malam","Kering","Hemat"],["Ayam bakar","Siang,Malam","Kering","Sedang"],
+["Gudeg","Sarapan,Siang","Kering","Sedang"],["Mie goreng","Siang,Malam","Kering","Hemat"],["Capcay","Malam","Berkuah","Sedang"],
+["Soto lamongan","Siang,Malam","Berkuah","Hemat"],["Sop buntut","Malam","Berkuah","Sedang"],["Ikan bakar","Siang,Malam","Kering","Sedang"],
+["Nasi liwet","Siang,Malam","Kering","Sedang"],["Kwetiau goreng","Malam","Kering","Hemat"],["Tahu telur","Siang,Malam","Kering","Hemat"],
+["Pisang goreng","Camilan","Kering","Hemat"],["Martabak manis","Camilan","Kering","Sedang"],["Batagor","Camilan","Kering","Hemat"],
+["Siomay","Camilan","Kering","Hemat"],["Risoles","Camilan","Kering","Hemat"],["Kue pukis","Camilan","Kering","Hemat"]
+].map(d=>({n:d[0],m:d[1].split(","),k:d[2],b:d[3]}));
+
+const F={Waktu:["Semua","Sarapan","Siang","Malam","Camilan"]};
+const sel={Waktu:"Semua"};
+const $=id=>document.getElementById(id);
+function load(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let custom=load("fp_custom"),hist=load("fp_hist"),diners=load("fp_diners"),picked=null,deleted=load("fp_deleted"),showList=false,current=null,busy=false;
+
+const tgl=new Date();
+$("date").textContent=tgl.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+
+function drawFilters(){
+  const box=$("filters");box.innerHTML="";
+  for(const key in F){
+    const row=document.createElement("div");row.className="row";
+    const b=document.createElement("b");b.textContent=key;row.appendChild(b);
+    F[key].forEach(v=>{
+      const c=document.createElement("button");c.type="button";c.className="chip";c.textContent=v;
+      c.setAttribute("aria-pressed",sel[key]===v);
+      c.onclick=()=>{sel[key]=v;drawFilters()};
+      row.appendChild(c);
+    });
+    box.appendChild(row);
+  }
+}
+function pool(){
+  const all=menu();
+  return all.filter(d=>(sel.Waktu==="Semua"||d.m.includes(sel.Waktu)));
+}
+function recentNames(){
+  const lim=Date.now()-3*864e5;
+  return hist.filter(h=>h.t>lim&&(!picked||!h.w||h.w===picked)).map(h=>h.n);
+}
+function show(d,final){
+  const el=$("dish");el.textContent=d.n;
+  el.style.fontSize=(d.n.length>14?28:d.n.length>9?36:44)+"px";
+  $("plate").classList.toggle("rolling",!final);
+  $("tags").textContent=final?[[d.m.join(" / "),d.k].filter(Boolean).join(", "),picked?"Untuk "+picked:""].filter(Boolean).join(". "):"";
+}
+function spin(){
+  if(busy)return;
+  if(diners.length&&!picked){$("tags").textContent="Pilih satu nama di atas terlebih dulu.";return}
+  const p=pool();
+  if(!p.length){show({n:"Kosong",m:[]},true);$("tags").textContent="Tidak ada menu yang cocok. Longgarkan filter.";$("eat").disabled=true;return}
+  const rec=recentNames();
+  let c=p.filter(d=>!rec.includes(d.n));
+  if(!c.length)c=p;
+  if(current&&c.length>1)c=c.filter(d=>d.n!==current.n);
+  const pick=c[Math.floor(Math.random()*c.length)];
+  busy=true;$("spin").disabled=true;$("eat").disabled=true;
+  const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let i=0;const steps=reduce?0:14;
+  (function tick(){
+    if(i<steps){show(p[Math.floor(Math.random()*p.length)],false);i++;setTimeout(tick,60+i*8)}
+    else{current=pick;show(pick,true);busy=false;$("spin").disabled=false;$("spin").textContent="Acak lagi";$("eat").disabled=false}
+  })();
+}
+function drawHist(){
+  const ul=$("hist");ul.innerHTML="";
+  hist.slice(0,7).forEach((h,i)=>{
+    const li=document.createElement("li");
+    const who=h.w||(h.p&&h.p.length?h.p.join(", "):"");
+    const a=document.createElement("div");a.textContent=h.n;
+    if(who){const sm=document.createElement("small");sm.textContent=who;a.appendChild(sm)}
+    const s=document.createElement("span");
+    s.textContent=new Date(h.t).toLocaleDateString("id-ID",{weekday:"short",day:"numeric",month:"short"});
+    const r=document.createElement("div");r.className="r";const x=document.createElement("button");x.type="button";x.className="del";x.textContent="Hapus";x.setAttribute("aria-label","Hapus catatan "+h.n);x.onclick=()=>{hist.splice(i,1);save("fp_hist",hist);drawHist()};r.append(s,x);li.append(a,r);ul.appendChild(li);
+  });
+  $("histEmpty").style.display=hist.length?"none":"block";
+}
+function drawDiners(){const w=$("who");w.innerHTML="";diners.forEach((n,i)=>{const c=document.createElement("span");c.className="chip"+(picked===n?" on":"");const b=document.createElement("button");b.type="button";b.className="pick";b.textContent=n+(ate(n)?" ✓":"");b.setAttribute("aria-pressed",picked===n);b.onclick=()=>{picked=picked===n?null:n;drawDiners()};const x=document.createElement("button");x.type="button";x.className="x";x.textContent="×";x.setAttribute("aria-label","Hapus "+n);x.onclick=()=>{diners.splice(i,1);if(picked===n)picked=null;save("fp_diners",diners);drawDiners()};c.append(b,x);w.appendChild(c)});$("whoEmpty").style.display=diners.length?"none":"block"}
+$("whoForm").onsubmit=e=>{e.preventDefault();const n=$("whoName").value.trim();const m=$("whoMsg");if(!n){m.textContent="Isi nama orang terlebih dulu.";return}if(diners.some(d=>d.toLowerCase()===n.toLowerCase())){m.textContent="Nama itu sudah ada.";return}diners.push(n);save("fp_diners",diners);$("whoName").value="";m.textContent="";drawDiners()};
+function menu(){return DISHES.filter(d=>!deleted.includes(d.n)).concat(custom)}
+function ate(n){const t0=new Date().toDateString();return hist.some(h=>h.w===n&&new Date(h.t).toDateString()===t0)}
+function drawMenu(){const m=menu();$("menuCount").textContent=m.length+" menu";const ul=$("menuList");ul.innerHTML="";ul.hidden=!showList;$("menuToggle").textContent=showList?"Sembunyikan daftar menu":"Tampilkan daftar menu";$("menuToggle").setAttribute("aria-expanded",showList);$("restore").hidden=!deleted.length;if(!showList)return;m.forEach(d=>{const li=document.createElement("li");const a=document.createElement("div");a.textContent=d.n;const sm=document.createElement("small");sm.textContent=d.m.join(" / ");a.appendChild(sm);const x=document.createElement("button");x.type="button";x.className="del";x.textContent="Hapus";x.setAttribute("aria-label","Hapus menu "+d.n);x.onclick=()=>{const ci=custom.indexOf(d);if(ci>-1){custom.splice(ci,1);save("fp_custom",custom)}else{deleted.push(d.n);save("fp_deleted",deleted)}drawMenu()};li.append(a,x);ul.appendChild(li)})}
+$("menuToggle").onclick=()=>{showList=!showList;drawMenu()};
+$("restore").onclick=()=>{deleted=[];save("fp_deleted",deleted);drawMenu()};
+$("spin").onclick=spin;
+$("eat").onclick=()=>{
+  if(!current)return;
+  hist.unshift({n:current.n,t:Date.now(),w:picked});hist=hist.slice(0,30);save("fp_hist",hist);
+  const nm=picked;picked=null;drawHist();drawDiners();$("eat").disabled=true;$("tags").textContent=nm?"Tercatat untuk "+nm+". Pilih nama berikutnya.":"Tercatat. Selamat makan!";
+};
+$("add").onsubmit=e=>{
+  e.preventDefault();
+  const n=$("newName").value.trim();
+  if(!n){$("msg").textContent="Isi nama makanan terlebih dulu.";return}
+  if(menu().some(d=>d.n.toLowerCase()===n.toLowerCase())){$("msg").textContent="Menu itu sudah ada.";return}
+  custom.push({n:n,m:[$("newMeal").value],k:null,b:null});save("fp_custom",custom);
+  $("newName").value="";$("msg").style.color="var(--leaf)";$("msg").textContent="Menu ditambahkan.";drawMenu();
+};
+drawFilters();drawHist();drawDiners();drawMenu();
+</script>
+</body>
+</html>
